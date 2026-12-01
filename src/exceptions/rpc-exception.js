@@ -110,8 +110,13 @@ async function callExternal (code, call) {
 
 /**
  * Copy the simple properties of an error: strings, finite numbers and booleans.
- * Objects, arrays and functions are skipped, so a request or a response body
- * attached to an error never leaves the worklet, and so are the secret fields.
+ * Objects, arrays and functions are skipped. A property with the name of a
+ * secret field (SECRET_KEYS: the seed, the mnemonic, the encryption key and
+ * the encrypted blobs) is never copied.
+ * That filter is by property name. The text of a string is not filtered: a
+ * library can write a request or a response body into a string property,
+ * and that string is sent, cut at MAX_DETAIL_LENGTH. The same holds for the
+ * message. See "Logging and error messages" in SECURITY.md.
  * @param {object} error - The error to copy the properties of.
  * @param {ERROR_CODES} [reportedCode] - The code that is reported next to the details. A `code` property equal to it is not repeated.
  * @returns {ErrorDetails} The copied properties.

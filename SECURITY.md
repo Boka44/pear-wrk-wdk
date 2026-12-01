@@ -124,8 +124,7 @@ never the word itself.
 An error returned to the host carries the name and message of the thrown
 error, its simple properties (`details`) and the same for each error in
 its `cause` chain (`causes`). Only strings, finite numbers and booleans
-are copied — never an object or an array, so a request or response body
-attached to an error stays in the worklet. The secret field names the
+are copied — never an object or an array. The secret field names the
 logger redacts (`src/utils/secret-keys.js`) are skipped, strings in
 `details` are cut at 256 characters, and at most 16 properties of one
 error and 8 causes are reported. The `name` and the `message` are always
@@ -133,6 +132,25 @@ strings, cut at 128 and 4096 characters. A name that is not a string is
 not sent. A message that is not a string (a library can set an object
 there) is the one object that is serialized: it is sent as its JSON, cut
 at 256 characters, without those secret fields and without byte arrays.
+
+**The text of a library's error is not filtered.** Skipping objects does
+not keep a request or a response body in the worklet: a library can
+write one into its message or into a string property, and the worklet
+sends that text as it is, within the cuts above. `ethers` does this: the
+message of a failed call holds the JSON-RPC request and the node's
+answer, and for an HTTP failure the provider URL and the response body.
+A provider URL with an API key in it reaches the host this way. The
+secret fields are skipped by property name only, so this holds for them
+too: seed material that a library wrote into a message, or stored under
+another name, is sent.
+
+This is on purpose. The host of the worklet is not the end user: it is
+an intermediary package for developers (`wdk-core-swift`,
+`wdk-core-kotlin`, `wdk-react-native-core`) and the app built on it, and
+the developer needs the full text to find out what failed. Keeping it
+from the end user is the host's job: an app shows the `code`, the `name`
+and `details.reason`, and never puts `message` or `causes` on screen or
+in a log that leaves the developer's hands.
 
 Stack traces are not returned in the error of a request. The one
 exception is a worklet built with `debug: true` in its context, which

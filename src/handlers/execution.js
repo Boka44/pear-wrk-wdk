@@ -109,17 +109,7 @@ const callWdkMethod = async ({ context, methodName, network, accountIndex, args 
     throw createErrorWithCode('Network must be a non-empty string', ERROR_CODES.BAD_REQUEST)
   }
 
-  let account
-  try {
-    account = await wdk.getAccount(network, accountIndex)
-  } catch (error) {
-    const failure = createErrorWithCode(
-      `Failed to get account for network "${network}" at index ${accountIndex}: ${error.message}`,
-      ERROR_CODES.WALLET_ERROR
-    )
-    failure.cause = error
-    throw failure
-  }
+  let account = await callExternal(ERROR_CODES.WALLET_ERROR, () => wdk.getAccount(network, accountIndex))
 
   const protocolAccessor = PROTOCOL_ACCESSORS[options?.protocolType]
   if (protocolAccessor) {

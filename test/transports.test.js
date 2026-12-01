@@ -678,10 +678,7 @@ for (const [name, Transport] of TRANSPORTS) {
         await assertRejectsWith(call, {
           code: 'WALLET_ERROR',
           name: 'Error',
-          message: 'Failed to get account for network "bitcoin" at index 0: Wallet for bitcoin is not registered',
-          causes: [
-            { name: 'Error', message: 'Wallet for bitcoin is not registered' }
-          ]
+          message: 'Wallet for bitcoin is not registered'
         })
       })
 
