@@ -182,7 +182,9 @@ async function pack () {
   const entry = pathToFileURL(path.resolve('src/worklet.js'))
   const out = pathToFileURL(path.resolve('out') + path.sep)
 
-  for await (const artifact of stow(entry, 'bare-kit', out, { language: 'swift', client: 'bare-rpc', server })) {
+  // bare-stow 0.4.0 compresses the bundle by default, and a compressed bundle
+  // that keeps ES modules can fail to start. wdk-worklet-bundler turns it off too.
+  for await (const artifact of stow(entry, 'bare-kit', out, { language: 'swift', client: 'bare-rpc', server, compress: false })) {
     console.log(artifact.url.href)
   }
 }
