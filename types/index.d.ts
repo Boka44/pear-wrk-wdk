@@ -10,8 +10,11 @@ export interface GenerateContext {
   // The side to generate for: the host or the bundle.
   role: 'client' | 'server';
 
-  // The options of the language.
-  options: { module?: 'esm' | 'cjs' };
+  // The options of the language. Given by bare-stow 0.4.0 and later.
+  languageOptions?: { module?: 'esm' | 'cjs' };
+
+  // The options of the language, under the name bare-stow gave them before 0.4.0.
+  options?: { module?: 'esm' | 'cjs' };
 }
 
 /**
