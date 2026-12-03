@@ -17,7 +17,8 @@ const PACKAGE_NAME = '@tetherto/pear-wrk-wdk'
  * What bare-stow asks a provider to generate.
  * @typedef {Object} GenerateContext
  * @property {'client' | 'server'} role - The side to generate for: the host or the bundle.
- * @property {{ module?: 'esm' | 'cjs' }} options - The options of the language.
+ * @property {{ module?: 'esm' | 'cjs' }} [languageOptions] - The options of the language. Given by bare-stow 0.4.0 and later.
+ * @property {{ module?: 'esm' | 'cjs' }} [options] - The options of the language, under the name bare-stow gave them before 0.4.0.
  */
 
 /**
@@ -66,7 +67,7 @@ function createServerProvider (transport, options) {
    * @returns {Generated} The module that attaches the transport to the IPC of the worklet.
    * @throws {Error} If asked for the client role: the host side is not JavaScript generated here.
    */
-  function generate ({ role, options: languageOptions }) {
+  function generate ({ role, options, languageOptions = options }) {
     if (role !== 'server') {
       throw new Error(`${specifier} is a server provider: it generates nothing for the ${role} role`)
     }

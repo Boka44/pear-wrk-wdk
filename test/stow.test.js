@@ -74,7 +74,7 @@ describe('createServerProvider', () => {
       const provider = createServerProvider('bare-rpc')
       const [ipc] = createPipePair()
 
-      const { source } = provider.languages.javascript.generate({ role: 'server', options: { module: 'cjs' } })
+      const { source } = provider.languages.javascript.generate({ role: 'server', languageOptions: { module: 'cjs' } })
       const { attach } = await load(source, 'cjs')
       const rpc = attach(ipc)
 
@@ -93,7 +93,7 @@ describe('createServerProvider', () => {
       const provider = createServerProvider('bare-rpc')
       const [ipc] = createPipePair()
 
-      const { source } = provider.languages.javascript.generate({ role: 'server', options: { module: 'esm' } })
+      const { source } = provider.languages.javascript.generate({ role: 'server', languageOptions: { module: 'esm' } })
       const { attach } = await load(source, 'esm')
       const rpc = attach(ipc)
 
@@ -112,7 +112,7 @@ describe('createServerProvider', () => {
       const provider = createServerProvider('bare-rpc', { maxFrameSize: 64, maxBufferedBytes: 1024 })
       const [hostStream, ipc] = createPipePair()
 
-      const { source } = provider.languages.javascript.generate({ role: 'server', options: { module: 'cjs' } })
+      const { source } = provider.languages.javascript.generate({ role: 'server', languageOptions: { module: 'cjs' } })
       const { attach } = await load(source, 'cjs')
       attach(ipc).onCallMethod(async () => ({ result: 'null' }))
       const failed = once(ipc, 'error')
@@ -130,11 +130,26 @@ describe('createServerProvider', () => {
       assert.strictEqual(error.message, 'FRAME_TOO_LARGE: Frame of 148 bytes exceeds the limit of 64 bytes')
     })
 
+    test('should generate the ES module when the options of the language are given as bare-stow before 0.4.0 names them', () => {
+      const provider = createServerProvider('bare-rpc')
+
+      const { source } = provider.languages.javascript.generate({ role: 'server', options: { module: 'esm' } })
+
+      assert.strictEqual(source, [
+        "import BareRPC from '@tetherto/pear-wrk-wdk/bare-rpc'",
+        '',
+        'export function attach (ipc) {',
+        '  return new BareRPC(ipc)',
+        '}',
+        ''
+      ].join('\n'))
+    })
+
     test('should throw when asked to generate for the client role', () => {
       const provider = createServerProvider('bare-rpc')
 
       assert.throws(
-        () => provider.languages.javascript.generate({ role: 'client', options: { module: 'esm' } }),
+        () => provider.languages.javascript.generate({ role: 'client', languageOptions: { module: 'esm' } }),
         { message: '@tetherto/pear-wrk-wdk/bare-rpc is a server provider: it generates nothing for the client role' }
       )
     })
@@ -152,7 +167,7 @@ describe('createServerProvider', () => {
       const provider = createServerProvider('hrpc')
       const [ipc] = createPipePair()
 
-      const { source } = provider.languages.javascript.generate({ role: 'server', options: { module: 'cjs' } })
+      const { source } = provider.languages.javascript.generate({ role: 'server', languageOptions: { module: 'cjs' } })
       const { attach } = await load(source, 'cjs')
       const rpc = attach(ipc)
 
@@ -171,7 +186,7 @@ describe('createServerProvider', () => {
       const provider = createServerProvider('hrpc')
       const [ipc] = createPipePair()
 
-      const { source } = provider.languages.javascript.generate({ role: 'server', options: { module: 'esm' } })
+      const { source } = provider.languages.javascript.generate({ role: 'server', languageOptions: { module: 'esm' } })
       const { attach } = await load(source, 'esm')
       const rpc = attach(ipc)
 
@@ -190,7 +205,7 @@ describe('createServerProvider', () => {
       const provider = createServerProvider('hrpc')
 
       assert.throws(
-        () => provider.languages.javascript.generate({ role: 'client', options: { module: 'esm' } }),
+        () => provider.languages.javascript.generate({ role: 'client', languageOptions: { module: 'esm' } }),
         { message: '@tetherto/pear-wrk-wdk/hrpc is a server provider: it generates nothing for the client role' }
       )
     })
